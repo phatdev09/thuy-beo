@@ -38,19 +38,19 @@ function safeVibrate(pattern) {
 
 function normalizeDate(raw) {
   const s = raw.trim();
-  const digitsOnly = s.replace(/\D/g, "");
-  if (digitsOnly.length === 8) {
-    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/${digitsOnly.slice(4, 8)}`;
-  }
-  if (digitsOnly.length === 6) {
-    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/20${digitsOnly.slice(4, 6)}`;
-  }
   const parts = s.split(/[\/\-. ]+/).filter(Boolean);
   if (parts.length === 3) {
     const d = parts[0].padStart(2, "0");
     const m = parts[1].padStart(2, "0");
     const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
     return `${d}/${m}/${y}`;
+  }
+  const digitsOnly = s.replace(/\D/g, "");
+  if (digitsOnly.length === 8) {
+    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/${digitsOnly.slice(4, 8)}`;
+  }
+  if (digitsOnly.length === 6) {
+    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/20${digitsOnly.slice(4, 6)}`;
   }
   return "";
 }
