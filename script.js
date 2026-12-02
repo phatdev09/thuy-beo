@@ -466,9 +466,9 @@ function renderQuestion() {
   questionSubtext.classList.add("hidden");
   questionSubtext.textContent = "";
 
-  // Cập nhật thanh tiến độ trái tim (câu 1-7 đầy dần ~1/7 mỗi câu)
+  // Cập nhật thanh tiến độ trái tim (câu 1-7 đầy dần ~1/7 mỗi câu bằng transform)
   if (q.id <= 7) {
-    progressFill.style.width = `${(q.id / 7) * 100}%`;
+    progressFill.style.transform = `scaleX(${q.id / 7})`;
   }
 
   updateMoodForQuestion(q);
