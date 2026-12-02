@@ -6,19 +6,19 @@ const CONFIG = {
   ownerBirthday: "02/01/2009",
   herNickname: "Thủy Béo",
   facts: {
-    memory_10_09_2024: "{{KY_NIEM_10_09_2024}}",
-    firstDatePlace: "{{NOI_HEN_HO_DAU_TIEN}}",
-    sharedFood: "{{MON_AN_CHUNG}}",
-    otherMemory: "{{KY_NIEM_KHAC}}",
-    privatePhrase: "{{CAU_NOI_RIENG}}"
+    memory_10_09_2024: "chính thức yêu nhau",
+    firstDatePlace: "the loop xuân thủy",
+    sharedFood: "",
+    otherMemory: "lúc nào em cũng cười khà khà khà khà khặc khặc khặc",
+    privatePhrase: "đố em bt là gì"
   },
   contact: {
-    messengerLink: "{{LINK_MESSENGER}}",
-    zaloLink: "{{LINK_ZALO}}",
-    smsNumber: "{{SDT_SMS}}"
+    messengerLink: "https://m.me/phattruonggg00",
+    zaloLink: "",
+    smsNumber: "0347713460"
   },
-  finalMessage: "{{LOI_NHAN_RIENG}}",
-  trollButtonDelayMs: 45000,
+  finalMessage: "Anh yeu vooo, nhắn tin với anh là đồng ý quay lại rồi nha",
+  trollButtonDelayMs: 15000,
   silenceBeforeLaughMs: 3000,
   laughFadeInMs: 6000
 };
@@ -223,13 +223,10 @@ function showScreen(name) {
 
 const card3d = document.getElementById("card-3d");
 const cardTitle = document.getElementById("card-title");
-const greetingTitle = document.getElementById("greeting-title");
-const daysCounter = document.getElementById("days-counter");
 const muteBtn = document.getElementById("mute-btn");
 const laughAudio = document.getElementById("laugh-audio");
 
 cardTitle.textContent = `Gửi ${CONFIG.herNickname} 💌`;
-greetingTitle.textContent = `Chào ${CONFIG.herNickname} của anh 💗`;
 
 let cardOpened = false;
 function openCard() {
@@ -253,7 +250,6 @@ function openCard() {
   setTimeout(() => {
     showScreen("greeting");
     muteBtn.classList.remove("hidden");
-    animateDaysCounter(calcLoveDays());
   }, 950);
 }
 
@@ -266,18 +262,6 @@ muteBtn.addEventListener("click", () => {
   const muted = MusicBox.toggleMute();
   muteBtn.textContent = muted ? "🔇" : "🔊";
 });
-
-function animateDaysCounter(target) {
-  const duration = 1500;
-  const startTime = performance.now();
-  function tick(now) {
-    const progress = Math.min(1, (now - startTime) / duration);
-    daysCounter.textContent = Math.floor(progress * target);
-    if (progress < 1) requestAnimationFrame(tick);
-    else daysCounter.textContent = target;
-  }
-  requestAnimationFrame(tick);
-}
 
 /* =========================================================
    KHỐI CÂU HỎI (Q1..Q10)
@@ -365,17 +349,19 @@ function buildQuestions() {
     {
       id: 3,
       stage: "sweet",
-      text: "Kỷ niệm nào làm em cười nhiều nhất?",
-      options: q3Options
+      text: "Em có nhớ số điện thoại của anh không? 📱",
+      isPhoneInput: true,
+      expectedPhone: "0347713460",
+      options: []
     },
     {
       id: 4,
       stage: "sweet",
       text: q4Text,
       options: [
-        { label: "Thấy vui 😊", reply: "Anh cũng vậy đó." },
-        { label: "Thấy nhớ 🥺", reply: "Anh cũng vậy đó." },
-        { label: "Thấy buồn cười 🤭", reply: "Anh cũng vậy đó." }
+        { label: "Thấy vui 😊", reply: "Nhớ cả ở the loop xuân thủy, lúc nào em cũng cười khà khà khà khà khặc khặc khặc 🥹" },
+        { label: "Thấy nhớ 🥺", reply: "Anh cũng nhớ lắm luôn đó." },
+        { label: "Thấy buồn cười 🤭", reply: "Lúc nào em cũng cười khà khà khà khà khặc khặc khặc mà 😝" }
       ]
     },
     // GIAI ĐOẠN BẪY (5-7)
@@ -570,6 +556,42 @@ quizPanel.addEventListener("click", (e) => {
 });
 
 function renderOptions(q) {
+  if (q.isPhoneInput) {
+    const input = document.createElement("input");
+    input.type = "tel";
+    input.className = "tel-input";
+    input.placeholder = "Nhập SĐT của anh...";
+    input.autocomplete = "off";
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.className = "btn btn-primary";
+    submitBtn.textContent = "Kiểm tra 💗";
+
+    const checkPhone = () => {
+      const cleaned = input.value.replace(/[\s.-]/g, "").replace(/^\+84/, "0");
+      if (!cleaned) {
+        feedbackText.textContent = "Nhập thử một số đi mà 🥺";
+        feedbackText.classList.remove("hidden");
+        return;
+      }
+      const isMatch = cleaned === q.expectedPhone;
+      const reply = isMatch
+        ? "Giỏi quá! Nhớ đúng từng số luôn 🥰"
+        : `Sai mất tiu rồi, số anh là ${q.expectedPhone} nha 🥺`;
+      handleAnswer(q, { reply });
+    };
+
+    submitBtn.addEventListener("click", checkPhone);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPhone();
+    });
+
+    optionsContainer.appendChild(input);
+    optionsContainer.appendChild(submitBtn);
+    return;
+  }
+
   let dodgeCount = 0;
 
   q.options.forEach((opt) => {
@@ -797,9 +819,8 @@ function renderContactButtons(containerId, smsDefaultBody) {
 // 9.1 ĐỒNG Ý (END_YES)
 document.getElementById("btn-yes").addEventListener("click", () => {
   showScreen("endYes");
-  const days = calcLoveDays();
   document.getElementById("end-days-text").textContent =
-    `Mình đã đi cùng nhau ${days} ngày (từ 10/09/2024) 💗`;
+    "Từ 10/09/2024 — cảm ơn em vì đã cho anh thêm một cơ hội nữa 💗";
 
   const msgBox = document.getElementById("final-message-box");
   if (isFilled(CONFIG.finalMessage)) {

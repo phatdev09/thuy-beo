@@ -452,6 +452,28 @@ body.stage-horror .btn-primary {
   margin-top: 8px;
 }
 
+.tel-input {
+  width: 100%;
+  min-height: var(--btn-min-h);
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 2px solid #ffc0d3;
+  background: #ffffff;
+  color: var(--text-sweet);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.tel-input:focus {
+  border-color: var(--heart-pink);
+  box-shadow: 0 0 0 4px rgba(255, 92, 138, 0.16);
+}
+
 .dodge-hint {
   margin-top: 10px;
   font-size: 13px;
