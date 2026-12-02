@@ -311,27 +311,43 @@ function buildQuestions() {
     {
       id: 1,
       stage: "sweet",
-      text: q1Text,
-      options: [
-        { label: "Đúng rồi 🥰", reply: "Giỏi quá, nhớ dai ghê 💗" },
-        { label: "Sai rồi 🤔", reply: "Hmm, anh sẽ coi như em đùa 😝 nhưng anh vẫn nhớ nha." }
-      ]
+      text: "Ngày hai đứa mình chính thức yêu nhau là ngày nào nè? 📅",
+      inputConfig: {
+        type: "text",
+        inputMode: "numeric",
+        placeholder: "Ví dụ: dd/mm/yyyy",
+        validate: (raw) => normalizeDate(raw) === "10/09/2024",
+        successReply: "Giỏi quá, nhớ chuẩn từng ngày luôn 💗",
+        failReply: "Chưa đúng rồi, thử nhớ lại tháng 9 năm 2024 xem nè 🥺"
+      },
+      options: []
     },
     {
       id: 2,
       stage: "sweet",
-      text: `Sinh nhật anh là ngày ${CONFIG.ownerBirthday}. Đúng không?`,
-      options: [
-        { label: "Đúng!", reply: "Em nhớ thật, anh vui lắm 🎂" },
-        { label: "Sai!", reply: "Ơ… 2 tháng 1 mà. Anh không giận đâu, nhưng nhớ giùm nha 🥺" }
-      ]
+      text: "Sinh nhật của anh là ngày nào nè? 🎂",
+      inputConfig: {
+        type: "text",
+        inputMode: "numeric",
+        placeholder: "Ví dụ: dd/mm/yyyy",
+        validate: (raw) => normalizeDate(raw) === "02/01/2009",
+        successReply: "Em nhớ thật, anh vui lắm 🎂",
+        failReply: "Ơ kìa, chưa đúng rồi… tháng 1 năm 2009 mà 🥺"
+      },
+      options: []
     },
     {
       id: 3,
       stage: "sweet",
       text: "Em có nhớ số điện thoại của anh không? 📱",
-      isPhoneInput: true,
-      expectedPhone: "0347713460",
+      inputConfig: {
+        type: "tel",
+        inputMode: "tel",
+        placeholder: "Nhập SĐT của anh...",
+        validate: (raw) => raw.replace(/[\s.-]/g, "").replace(/^\+84/, "0") === "0347713460",
+        successReply: "Giỏi quá! Nhớ đúng từng số luôn 🥰",
+        failReply: "Chưa khớp rồi, nhập lại số của anh đi mà 🥺"
+      },
       options: []
     },
     {
@@ -535,12 +551,30 @@ quizPanel.addEventListener("click", (e) => {
   }
 });
 
+function normalizeDate(raw) {
+  const s = raw.trim();
+  const digitsOnly = s.replace(/\D/g, "");
+  if (digitsOnly.length === 8) {
+    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/${digitsOnly.slice(4, 8)}`;
+  }
+  const parts = s.split(/[\/\-. ]+/).filter(Boolean);
+  if (parts.length === 3) {
+    const d = parts[0].padStart(2, "0");
+    const m = parts[1].padStart(2, "0");
+    const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+    return `${d}/${m}/${y}`;
+  }
+  return "";
+}
+
 function renderOptions(q) {
-  if (q.isPhoneInput) {
+  if (q.inputConfig) {
+    const cfg = q.inputConfig;
     const input = document.createElement("input");
-    input.type = "tel";
+    input.type = cfg.type;
+    input.inputMode = cfg.inputMode;
     input.className = "tel-input";
-    input.placeholder = "Nhập SĐT của anh...";
+    input.placeholder = cfg.placeholder;
     input.autocomplete = "off";
 
     const submitBtn = document.createElement("button");
@@ -548,23 +582,26 @@ function renderOptions(q) {
     submitBtn.className = "btn btn-primary";
     submitBtn.textContent = "Kiểm tra 💗";
 
-    const checkPhone = () => {
-      const cleaned = input.value.replace(/[\s.-]/g, "").replace(/^\+84/, "0");
-      if (!cleaned) {
-        feedbackText.textContent = "Nhập thử một số đi mà 🥺";
+    const checkAnswer = () => {
+      const val = input.value.trim();
+      if (!val) {
+        feedbackText.textContent = "Nhập đáp án vào đây đã nha 🥺";
         feedbackText.classList.remove("hidden");
+        input.focus();
         return;
       }
-      const isMatch = cleaned === q.expectedPhone;
-      const reply = isMatch
-        ? "Giỏi quá! Nhớ đúng từng số luôn 🥰"
-        : `Sai mất tiu rồi, số anh là ${q.expectedPhone} nha 🥺`;
-      handleAnswer(q, { reply });
+      if (cfg.validate(val)) {
+        handleAnswer(q, { reply: cfg.successReply });
+      } else {
+        feedbackText.textContent = cfg.failReply;
+        feedbackText.classList.remove("hidden");
+        input.focus();
+      }
     };
 
-    submitBtn.addEventListener("click", checkPhone);
+    submitBtn.addEventListener("click", checkAnswer);
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") checkPhone();
+      if (e.key === "Enter") checkAnswer();
     });
 
     optionsContainer.appendChild(input);
