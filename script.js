@@ -50,38 +50,33 @@ function safeVibrate(pattern) {
 }
 
 /* =========================================================
-   NHẠC HỘP (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+   NHẠC NỀN (assets/bg-music.m4a + BỘ LỌC MÉO TIẾNG KHI RỢN)
    ========================================================= */
 const MusicBox = {
+  audio: null,
   ctx: null,
+  source: null,
   filter: null,
-  masterGain: null,
-  timer: null,
   isPlaying: false,
   isMuted: false,
-  stepIndex: 0,
-  detuneCents: 0,
   lowpassHz: 18000,
-  tempoMs: 430, // ~70bpm (nửa nhịp)
-  gainLevel: 0.08,
-  // Giai điệu ngũ cung C5 - D5 - E5 - G5 - A5 nhẹ nhàng
-  melody: [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33],
 
   init() {
-    if (this.ctx) return;
+    if (!this.audio) {
+      this.audio = document.getElementById("bg-audio");
+    }
+    if (this.ctx || !this.audio) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       this.ctx = new AudioCtx();
+      this.source = this.ctx.createMediaElementSource(this.audio);
       this.filter = this.ctx.createBiquadFilter();
       this.filter.type = "lowpass";
       this.filter.frequency.value = this.lowpassHz;
 
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 1;
-
-      this.filter.connect(this.masterGain);
-      this.masterGain.connect(this.ctx.destination);
+      this.source.connect(this.filter);
+      this.filter.connect(this.ctx.destination);
     } catch (_) {
       this.ctx = null;
     }
@@ -89,68 +84,53 @@ const MusicBox = {
 
   start() {
     this.init();
-    if (!this.ctx) return;
-    if (this.ctx.state === "suspended") {
+    if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
-    if (this.isPlaying) return;
+    if (!this.audio) return;
+    this.audio.muted = this.isMuted;
+    if (!this.isPlaying) {
+      this.audio.volume = 0.55;
+      this.audio.playbackRate = 1.0;
+    }
     this.isPlaying = true;
-    this.scheduleNext();
-  },
-
-  scheduleNext() {
-    if (!this.isPlaying) return;
-    this.playNote(this.melody[this.stepIndex % this.melody.length]);
-    this.stepIndex++;
-    this.timer = setTimeout(() => this.scheduleNext(), this.tempoMs);
-  },
-
-  playNote(freq) {
-    if (!this.ctx || this.isMuted) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const noteGain = this.ctx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    osc.detune.setValueAtTime(this.detuneCents, now);
-
-    noteGain.gain.setValueAtTime(0.0001, now);
-    noteGain.gain.exponentialRampToValueAtTime(Math.max(0.005, this.gainLevel), now + 0.02);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-
-    osc.connect(noteGain);
-    noteGain.connect(this.filter);
-    osc.start(now);
-    osc.stop(now + 0.45);
+    this.audio.play().catch(() => {});
   },
 
   setMood({ detune = 0, lowpass = 18000, tempoMs = 430, gain = 0.08 }) {
-    this.detuneCents = detune;
     this.lowpassHz = lowpass;
-    this.tempoMs = tempoMs;
-    this.gainLevel = gain;
     if (this.filter && this.ctx) {
-      this.filter.frequency.setTargetAtTime(lowpass, this.ctx.currentTime, 0.2);
+      this.filter.frequency.setTargetAtTime(lowpass, this.ctx.currentTime, 0.25);
+    }
+    if (this.audio) {
+      // Giảm tốc độ phát & âm lượng nhẹ dần ở giai đoạn bẫy/rợn
+      const rate = detune === 0 ? 1.0 : Math.max(0.74, 1 - detune / 800);
+      this.audio.playbackRate = rate;
+      this.audio.volume = Math.min(0.65, Math.max(0.32, gain * 6.8));
     }
   },
 
   // Giật cục 1 nhịp ở Điểm Gãy #1 (Câu 6)
   stutter() {
-    if (!this.isPlaying) return;
-    clearTimeout(this.timer);
+    if (!this.audio || !this.isPlaying) return;
+    this.audio.pause();
     setTimeout(() => {
-      if (this.isPlaying) this.scheduleNext();
+      if (this.isPlaying) this.audio.play().catch(() => {});
     }, 240);
   },
 
   stop() {
     this.isPlaying = false;
-    clearTimeout(this.timer);
+    if (this.audio) {
+      this.audio.pause();
+    }
   },
 
   toggleMute() {
     this.isMuted = !this.isMuted;
+    if (this.audio) {
+      this.audio.muted = this.isMuted;
+    }
     return this.isMuted;
   }
 };
