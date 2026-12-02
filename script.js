@@ -42,6 +42,9 @@ function normalizeDate(raw) {
   if (digitsOnly.length === 8) {
     return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/${digitsOnly.slice(4, 8)}`;
   }
+  if (digitsOnly.length === 6) {
+    return `${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2, 4)}/20${digitsOnly.slice(4, 6)}`;
+  }
   const parts = s.split(/[\/\-. ]+/).filter(Boolean);
   if (parts.length === 3) {
     const d = parts[0].padStart(2, "0");
@@ -409,7 +412,7 @@ function buildQuestions() {
       inputConfig: {
         type: "text",
         inputMode: "numeric",
-        placeholder: "Ví dụ: dd/mm/yyyy",
+        placeholder: "dd/mm/yyyy hoặc ddmmyy",
         validate: (raw) => normalizeDate(raw) === "10/09/2024",
         successReply: "Giỏi quá, nhớ chuẩn từng ngày luôn 💗",
         failReply: "Chưa đúng rồi, thử nhớ lại tháng 9 năm 2024 xem nè 🥺"
@@ -423,8 +426,11 @@ function buildQuestions() {
       inputConfig: {
         type: "text",
         inputMode: "numeric",
-        placeholder: "Ví dụ: dd/mm/yyyy",
-        validate: (raw) => normalizeDate(raw) === "02/01/2009",
+        placeholder: "dd/mm/yyyy hoặc ddmmyy",
+        validate: (raw) => {
+          const digits = raw.replace(/\D/g, "");
+          return normalizeDate(raw) === "02/01/2009" || digits === "212009" || digits === "2109";
+        },
         successReply: "Em nhớ thật, anh vui lắm 🎂",
         failReply: "Ơ kìa, chưa đúng rồi… tháng 1 năm 2009 mà 🥺"
       },
