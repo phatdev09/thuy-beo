@@ -493,6 +493,16 @@ body.stage-horror .question-subtext {
   border-color: var(--accent);
 }
 
+body.stage-horror .tel-input {
+  background-color: #1c0f15;
+  color: #f5efe6;
+  border-color: rgba(245, 239, 230, 0.28);
+}
+
+body.stage-horror .tel-input::placeholder {
+  color: rgba(245, 239, 230, 0.45);
+}
+
 .dodge-hint {
   margin-top: 12px;
   font-size: 13px;

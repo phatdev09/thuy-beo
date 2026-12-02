@@ -354,11 +354,15 @@ function buildQuestions() {
       id: 4,
       stage: "sweet",
       text: q4Text,
-      options: [
-        { label: "Thấy vui 😊", reply: "Nhớ cả ở the loop xuân thủy, lúc nào em cũng cười khà khà khà khà khặc khặc khặc 🥹" },
-        { label: "Thấy nhớ 🥺", reply: "Anh cũng nhớ lắm luôn đó." },
-        { label: "Thấy buồn cười 🤭", reply: "Lúc nào em cũng cười khà khà khà khà khặc khặc khặc mà 😝" }
-      ]
+      inputConfig: {
+        type: "text",
+        inputMode: "text",
+        placeholder: "Em viết cảm nghĩ vào đây...",
+        validate: (raw) => raw.trim().length > 0,
+        successReply: "Nhớ cả ở the loop xuân thủy, lúc nào em cũng cười khà khà khà khà khặc khặc khặc 🥹",
+        failReply: "Viết vài chữ cho anh đọc đi mà 🥺"
+      },
+      options: []
     },
     // GIAI ĐOẠN BẪY (5-7)
     {
@@ -375,22 +379,25 @@ function buildQuestions() {
       stage: "trap",
       text: "Em thích nhất điều gì ở anh?",
       isBreakPoint1: true,
-      options: [
-        { label: "Đẹp trai", reply: "Vậy là em thích anh vì anh… là cái gương? 🪞" },
-        { label: "Tốt bụng", reply: "Tốt bụng á? Vậy là em chỉ muốn anh mua trà sữa thôi hả 🧋" },
-        { label: "Hài hước", reply: "Hài hước? Vậy mấy lần em cười là cười anh à? 🤡" }
-      ]
+      inputConfig: {
+        type: "text",
+        inputMode: "text",
+        placeholder: "Em gõ câu trả lời vào đây...",
+        validate: (raw) => raw.trim().length > 0,
+        successReply: "Nghe là thấy cưng rồi… nhưng mà khoan 👀",
+        failReply: "Đừng bỏ trống mà, ghi đại 1 điều đi 🥺"
+      },
+      options: []
     },
     {
       id: 7,
       stage: "trap",
-      text: "Theo em, cá heo có biết lái xe máy không?",
+      text: "Em có nhớ anh không?",
       glitchStart: true,
       afterDarkDusk: true,
       options: [
-        { label: "Có chứ 🐬🏍️", reply: "Đúng, anh cũng thấy nó chạy ngoài đường." },
-        { label: "Không", reply: "Chắc nó thi bằng lái trượt rồi." },
-        { label: "Không biết nữa", reply: "Không sao, anh cũng không biết. Nhưng nó biết em đang nhìn đó." }
+        { label: "Có 💗", reply: "Anh cũng nhớ Thủy Béo lắm đó 💗" },
+        { label: "Không", isDodge: true }
       ]
     },
     // GIAI ĐOẠN RỢN (8-10)
@@ -401,10 +408,15 @@ function buildQuestions() {
       subtext: q8Sub,
       heartbeatMs: 900,
       stopHeartBar: true,
-      options: [
-        { label: "Ừ, em chưa ngủ", reply: "Anh ở đây mà. Từ nãy giờ." },
-        { label: "Anh đâu cần biết", reply: "Anh ở đây mà. Từ nãy giờ." }
-      ]
+      inputConfig: {
+        type: "text",
+        inputMode: "text",
+        placeholder: "Nhắn lại cho anh...",
+        validate: (raw) => raw.trim().length > 0,
+        successReply: "Anh ở đây mà. Từ nãy giờ.",
+        failReply: "Đừng im lặng thế…"
+      },
+      options: []
     },
     {
       id: 9,
@@ -717,7 +729,7 @@ let finaleGlitchTimer = null;
 let laughFadeTimer = null;
 
 function startFinale() {
-  // t = 0: tối đen, tắt nhạc hộp, ẩn toàn bộ UI
+  // Bỏ qua ma cười & 30tr: tắt nhạc & rung, tối đen hồi hộp 2 giây rồi sang màn tỏ tình
   MusicBox.stop();
   stopHeartbeatVibration();
   setHeartSpawner("off");
@@ -726,19 +738,10 @@ function startFinale() {
   document.body.className = "";
   finaleOverlay.classList.remove("hidden");
 
-  // t = 3s: phát ma cười fade-in + marquee + rung mạnh
   setTimeout(() => {
-    marqueeWrap.classList.remove("hidden");
-    startLaughFadeIn();
-    startFinaleVibration();
-    startSafeGlitch();
-
-    // Sau trollButtonDelayMs (45s), hiện nút "Troll thôi mà"
-    setTimeout(() => {
-      btnTrollReveal.classList.remove("hidden");
-      requestAnimationFrame(() => btnTrollReveal.classList.add("visible"));
-    }, CONFIG.trollButtonDelayMs);
-  }, CONFIG.silenceBeforeLaughMs);
+    finaleOverlay.classList.add("hidden");
+    enterConfession();
+  }, 2000);
 }
 
 function startLaughFadeIn() {
