@@ -704,63 +704,6 @@ body.stage-horror .tel-input::placeholder {
   touch-action: none;
 }
 
-.marquee-wrap {
-  width: 100vw;
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 20px 0;
-}
-
-.marquee-track {
-  display: inline-flex;
-  align-items: center;
-  animation: marqueeRun 13s linear infinite;
-}
-
-.marquee-item {
-  font-size: clamp(30px, 8.5vw, 54px);
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  padding-right: 14vw;
-  color: #ff1a1a;
-  text-shadow: 0 0 14px rgba(176, 0, 0, 0.85);
-}
-
-/* Glitch RGB tối đa 3 lần/giây (~360ms/nhịp) */
-.marquee-item.glitch-tick {
-  transform: translate(2px, -1px) skewX(-3deg);
-  text-shadow: -3px 0 #ff0040, 3px 0 #00e5ff, 0 0 18px #b00000;
-}
-
-@keyframes marqueeRun {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.btn-troll-reveal {
-  position: fixed;
-  bottom: max(28px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 110;
-  min-height: var(--btn-min-h);
-  padding: 12px 24px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 1.5s var(--ease-out);
-}
-
-.btn-troll-reveal.visible {
-  opacity: 1;
-}
-
 /* =========================================================
    AN TOÀN ÁNH SÁNG & CHUYỂN ĐỘNG (prefers-reduced-motion)
    ========================================================= */
@@ -771,11 +714,5 @@ body.stage-horror .tel-input::placeholder {
   .btn-shake-soft,
   body.flashlight-pulse #vignette-layer {
     animation: none !important;
-  }
-
-  .marquee-item.glitch-tick {
-    transform: none;
-    filter: blur(1px);
-    text-shadow: 0 0 14px #b00000;
   }
 }

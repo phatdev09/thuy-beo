@@ -17,10 +17,7 @@ const CONFIG = {
     zaloLink: "",
     smsNumber: "0347713460"
   },
-  finalMessage: "Anh yeu vooo, nhắn tin với anh là đồng ý quay lại rồi nha",
-  trollButtonDelayMs: 15000,
-  silenceBeforeLaughMs: 3000,
-  laughFadeInMs: 6000
+  finalMessage: "Anh yeu vooo, nhắn tin với anh là đồng ý quay lại rồi nha"
 };
 
 /* =========================================================
@@ -204,7 +201,6 @@ function showScreen(name) {
 const card3d = document.getElementById("card-3d");
 const cardTitle = document.getElementById("card-title");
 const muteBtn = document.getElementById("mute-btn");
-const laughAudio = document.getElementById("laugh-audio");
 
 cardTitle.textContent = `Gửi ${CONFIG.herNickname} 💌`;
 
@@ -214,11 +210,8 @@ function openCard() {
   cardOpened = true;
   card3d.classList.add("flipped");
 
-  // Gesture đầu tiên: mở khóa âm thanh, preload mp3, thử fullscreen
+  // Gesture đầu tiên: mở khóa âm thanh, thử fullscreen
   MusicBox.start();
-  try {
-    laughAudio.load();
-  } catch (_) {}
   try {
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -717,19 +710,12 @@ function handleAnswer(q, opt) {
 }
 
 /* =========================================================
-   KHỐI CÚ CHỐT / KHÓA GIẢ (FINALE)
+   KHỐI CHUYỂN TIẾP TỐI ĐEN (2 GIÂY) -> TỎ TÌNH
    ========================================================= */
 const finaleOverlay = document.getElementById("finale-overlay");
-const marqueeWrap = document.getElementById("marquee-wrap");
-const marqueeItems = document.querySelectorAll(".marquee-item");
-const btnTrollReveal = document.getElementById("btn-troll-reveal");
-
-let finaleVibrateTimer = null;
-let finaleGlitchTimer = null;
-let laughFadeTimer = null;
 
 function startFinale() {
-  // Bỏ qua ma cười & 30tr: tắt nhạc & rung, tối đen hồi hộp 2 giây rồi sang màn tỏ tình
+  // Tắt nhạc & rung, tối đen hồi hộp 2 giây rồi sang màn tỏ tình
   MusicBox.stop();
   stopHeartbeatVibration();
   setHeartSpawner("off");
@@ -743,58 +729,6 @@ function startFinale() {
     enterConfession();
   }, 2000);
 }
-
-function startLaughFadeIn() {
-  try {
-    laughAudio.volume = 0.05;
-    laughAudio.currentTime = 0;
-    const playPromise = laughAudio.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch((err) => console.warn("Không phát được ma-cuoi.mp3:", err));
-    }
-    const steps = 30;
-    const stepMs = CONFIG.laughFadeInMs / steps;
-    let count = 0;
-    laughFadeTimer = setInterval(() => {
-      count++;
-      const vol = Math.min(1, 0.05 + (0.95 * count) / steps);
-      laughAudio.volume = vol;
-      if (count >= steps) clearInterval(laughFadeTimer);
-    }, stepMs);
-  } catch (err) {
-    console.warn("Lỗi audio finale:", err);
-  }
-}
-
-function startFinaleVibration() {
-  const pulse = () => safeVibrate([400, 150, 400, 150, 800]);
-  pulse();
-  finaleVibrateTimer = setInterval(pulse, 3000);
-}
-
-// Glitch tối đa 3 lần/giây (~360ms/nhịp)
-function startSafeGlitch() {
-  finaleGlitchTimer = setInterval(() => {
-    marqueeItems.forEach((item) => item.classList.add("glitch-tick"));
-    setTimeout(() => {
-      marqueeItems.forEach((item) => item.classList.remove("glitch-tick"));
-    }, 120);
-  }, 360);
-}
-
-btnTrollReveal.addEventListener("click", () => {
-  clearInterval(laughFadeTimer);
-  clearInterval(finaleVibrateTimer);
-  clearInterval(finaleGlitchTimer);
-  safeVibrate(0);
-  try {
-    laughAudio.pause();
-    laughAudio.currentTime = 0;
-  } catch (_) {}
-
-  finaleOverlay.classList.add("hidden");
-  enterConfession();
-});
 
 /* =========================================================
    KHỐI MÀN XIN QUAY LẠI (CONFESSION -> END_YES | END_THINK)
