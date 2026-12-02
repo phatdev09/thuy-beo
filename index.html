@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gửi Thủy Béo 💌</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Nền hiệu ứng: trái tim nổi, vignette, nhiễu hạt -->
+  <div id="hearts-layer" aria-hidden="true"></div>
+  <div id="vignette-layer" aria-hidden="true"></div>
+  <div id="noise-layer" aria-hidden="true"></div>
+  <div id="flash-layer" aria-hidden="true"></div>
+
+  <!-- Nút bật/tắt âm thanh (hiện từ GREETING đến Q10) -->
+  <button id="mute-btn" class="mute-btn hidden" type="button" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+
+  <!-- Thanh tiến độ trái tim (hiện từ Q1 đến Q8) -->
+  <header id="progress-header" class="progress-header hidden">
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <span id="progress-heart" class="progress-heart" aria-hidden="true">💗</span>
+  </header>
+
+  <!-- Khung nội dung chính -->
+  <main id="app" class="app">
+
+    <!-- 1. MÀN THIỆP 3D (CARD) -->
+    <section id="screen-card" class="screen active">
+      <div id="card-3d" class="card-3d" role="button" tabindex="0" aria-label="Chạm để mở thiệp">
+        <div class="card-face card-front">
+          <div class="card-seal">💖</div>
+          <h1 id="card-title" class="card-title">Gửi Thủy Béo 💌</h1>
+          <p class="card-hint">Chạm để mở</p>
+        </div>
+        <div class="card-face card-inside">
+          <div class="card-inside-heart">💗</div>
+          <p class="card-inside-text">Đang mở món quà nhỏ cho em...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MÀN CHÀO (GREETING) -->
+    <section id="screen-greeting" class="screen">
+      <div class="panel">
+        <div class="greeting-emoji">🌷</div>
+        <h1 id="greeting-title" class="greeting-title">Chào Thủy Béo của anh 💗</h1>
+        <p class="greeting-days">
+          Mình đã đi cùng nhau <strong id="days-counter">0</strong> ngày
+        </p>
+        <button id="btn-start" class="btn btn-primary" type="button">Bắt đầu 💗</button>
+      </div>
+    </section>
+
+    <!-- 3. MÀN CÂU HỎI (Q1..Q10) -->
+    <section id="screen-quiz" class="screen">
+      <div id="quiz-panel" class="panel quiz-panel">
+        <p id="question-text" class="question-text"></p>
+        <p id="question-subtext" class="question-subtext hidden"></p>
+        <div id="options-container" class="options-container"></div>
+        <p id="dodge-hint" class="dodge-hint hidden">Nút này hỏng rồi 😳</p>
+        <p id="feedback-text" class="feedback-text hidden"></p>
+      </div>
+    </section>
+
+    <!-- 4. MÀN TỎ TÌNH / XIN QUAY LẠI (CONFESSION) -->
+    <section id="screen-confession" class="screen">
+      <div class="panel confession-panel">
+        <div class="confession-emoji">🥺</div>
+        <h2 class="confession-title">Quay lại với anh nhé? 🥺</h2>
+        <p class="confession-sub">
+          Anh xin lỗi vì vụ dọa nãy nha, tại anh chưa đủ can đảm nhắn tin 🫣
+        </p>
+        <div class="confession-actions">
+          <button id="btn-yes" class="btn btn-primary" type="button">Đồng ý 💗</button>
+          <button id="btn-think" class="btn btn-soft" type="button">Để em suy nghĩ 🌷</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5A. MÀN KẾT: ĐỒNG Ý (END_YES) -->
+    <section id="screen-end-yes" class="screen">
+      <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+      <div id="capture-box" class="panel end-panel">
+        <div class="end-emoji">🥰</div>
+        <h2 class="end-title">Cảm ơn em vì đã đồng ý 💗</h2>
+        <p id="end-days-text" class="end-days-text"></p>
+        <div id="final-message-box" class="final-message-box hidden"></div>
+
+        <div id="screenshot-banner" class="screenshot-banner hidden">
+          Chụp màn hình màn này rồi gửi anh nhé 📸💗
+        </div>
+
+        <div id="yes-contact-group" class="contact-group"></div>
+        <button id="btn-screenshot" class="btn btn-soft" type="button">
+          Chụp màn hình gửi anh nhé 📸
+        </button>
+      </div>
+    </section>
+
+    <!-- 5B. MÀN KẾT: ĐỂ EM SUY NGHĨ (END_THINK) -->
+    <section id="screen-end-think" class="screen">
+      <div class="panel end-panel">
+        <!-- Meme đáng yêu vẽ bằng emoji/CSS -->
+        <div class="cat-meme" aria-hidden="true">
+          <span class="balloon b1">🎈</span>
+          <span class="cat-face">🐱</span>
+          <span class="cat-heart">💗</span>
+          <span class="balloon b2">🎈</span>
+        </div>
+        <p class="think-text">
+          Anh hiểu mà. Em cứ từ từ nha, anh vẫn ở đây 🌷
+        </p>
+        <div id="think-contact-group" class="contact-group contact-subtle"></div>
+      </div>
+      <div id="think-goodbye" class="think-goodbye hidden">
+        <p>Hẹn gặp lại 💗</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 6. MÀN KHÓA GIẢ / CÚ CHỐT (FINALE) -->
+  <div id="finale-overlay" class="finale-overlay hidden" role="dialog" aria-modal="true" aria-label="Thông báo">
+    <div id="marquee-wrap" class="marquee-wrap hidden">
+      <div id="marquee-track" class="marquee-track">
+        <span class="marquee-item">EM BÉ CỦA ANH ĐÃ BỊ VAY NÓNG 30TR NỢ XẤU CỦA NGÂN HÀNG TRONG THỜI HẠN 3 THÁNG</span>
+        <span class="marquee-item" aria-hidden="true">EM BÉ CỦA ANH ĐÃ BỊ VAY NÓNG 30TR NỢ XẤU CỦA NGÂN HÀNG TRONG THỜI HẠN 3 THÁNG</span>
+      </div>
+    </div>
+    <button id="btn-troll-reveal" class="btn-troll-reveal hidden" type="button">
+      Troll thôi mà 🤡
+    </button>
+  </div>
+
+  <!-- Audio ma cười preload sẵn -->
+  <audio id="laugh-audio" src="assets/ma-cuoi.mp3" preload="auto" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
