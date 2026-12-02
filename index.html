@@ -1,20 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Gửi Thủy Béo 💌</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#ffd3e4" />
+  <meta property="og:title" content="Gửi Thủy Béo 💌" />
+  <meta property="og:description" content="Có một món quà nhỏ dành cho em 💗" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Nền hiệu ứng: trái tim nổi, vignette, nhiễu hạt -->
-  <div id="hearts-layer" aria-hidden="true"></div>
+  <!-- Canvas hiệu ứng tim bay + pháo hoa từ mockup -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Các lớp hiệu ứng cho giai đoạn bẫy & rợn -->
   <div id="vignette-layer" aria-hidden="true"></div>
   <div id="noise-layer" aria-hidden="true"></div>
   <div id="flash-layer" aria-hidden="true"></div>
 
-  <!-- Nút bật/tắt âm thanh (hiện từ GREETING đến Q10) -->
-  <button id="mute-btn" class="mute-btn hidden" type="button" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+  <!-- Nút bật/tắt nhạc -->
+  <button id="snd" type="button" aria-label="Bật hoặc tắt nhạc" hidden>🔊</button>
 
   <!-- Thanh tiến độ trái tim (hiện từ Q1 đến Q8) -->
   <header id="progress-header" class="progress-header hidden">
@@ -24,36 +33,42 @@
     <span id="progress-heart" class="progress-heart" aria-hidden="true">💗</span>
   </header>
 
-  <!-- Khung nội dung chính -->
-  <main id="app" class="app">
+  <!-- Nhạc nền preload sẵn -->
+  <audio id="bgm" src="assets/bg-music.m4a" loop preload="auto"></audio>
 
-    <!-- 1. MÀN THIỆP 3D (CARD) -->
-    <section id="screen-card" class="screen active">
-      <div id="card-3d" class="card-3d" role="button" tabindex="0" aria-label="Chạm để mở thiệp">
-        <div class="card-face card-front">
-          <div class="card-seal">💖</div>
-          <h1 id="card-title" class="card-title">Gửi Thủy Béo 💌</h1>
-          <p class="card-hint">Chạm để mở</p>
-        </div>
-        <div class="card-face card-inside">
-          <div class="card-inside-heart">💗</div>
-          <p class="card-inside-text">Đang mở món quà nhỏ cho em...</p>
-        </div>
-      </div>
+  <main>
+    <!-- SCENE 0: MỞ QUÀ -->
+    <section class="scene on" id="s0" aria-label="Mở quà">
+      <div class="big rise" style="--i:0">💗</div>
+      <h1 class="shim rise" style="--i:1" id="card-title">Gửi Thủy Béo 💌</h1>
+      <button class="btn rise" style="--i:2" id="btn-open-gift" type="button">Chạm để mở</button>
     </section>
 
-    <!-- 2. MÀN CHÀO (GREETING) -->
-    <section id="screen-greeting" class="screen">
-      <div class="panel">
-        <div class="greeting-emoji">🌷</div>
-        <h1 id="greeting-title" class="greeting-title">Chào vo iuuu của anh 💗</h1>
-        <button id="btn-start" class="btn btn-primary" type="button">Bắt đầu 💗</button>
+    <!-- SCENE 1: PHONG BÌ ĐANG MỞ QUÀ -->
+    <section class="scene" id="s1" aria-label="Đang mở quà">
+      <div class="env rise">
+        <div class="letter">💗</div>
+        <div class="flap"></div>
+        <div class="front"></div>
       </div>
+      <p class="rise" style="--i:2;margin-top:30px">Đang mở món quà nhỏ cho em...</p>
+      <div class="bar rise" style="--i:3"><i></i></div>
     </section>
 
-    <!-- 3. MÀN CÂU HỎI (Q1..Q10) -->
-    <section id="screen-quiz" class="screen">
-      <div id="quiz-panel" class="panel quiz-panel">
+    <!-- SCENE 2: LỜI CHÀO & GÕ CHỮ -->
+    <section class="scene" id="s2" aria-label="Lời chào">
+      <div class="big" style="font-size:72px;animation:none">🌷</div>
+      <h2 class="shim rise" style="--i:1" id="greeting-title">Chào vo iuuu của anh 💗</h2>
+      <div id="lines" aria-live="polite">
+        <p class="tw" data-t="Anh nhớ tiếng cười của em lắm."></p>
+        <p class="tw" data-t="Anh biết mình còn nhiều điều cần sửa, và anh muốn bắt đầu từ hôm nay."></p>
+      </div>
+      <button class="btn hid" id="start" type="button">Bắt đầu 💗</button>
+    </section>
+
+    <!-- SCENE QUIZ: 10 CÂU HỎI (NGỌT -> BẪY -> RỢN) -->
+    <section class="scene" id="s-quiz" aria-label="Câu hỏi nhỏ">
+      <div id="quiz-panel" class="quiz-panel">
         <p id="question-text" class="question-text"></p>
         <p id="question-subtext" class="question-subtext hidden"></p>
         <div id="options-container" class="options-container"></div>
@@ -62,68 +77,48 @@
       </div>
     </section>
 
-    <!-- 4. MÀN TỎ TÌNH / XIN QUAY LẠI (CONFESSION) -->
-    <section id="screen-confession" class="screen">
-      <div class="panel confession-panel">
-        <div class="confession-emoji">🥺</div>
-        <h2 class="confession-title">Quay lại với anh nhé? 🥺</h2>
-        <p class="confession-sub">
-          Anh làm hơi rùng rợn xíu cho hồi hộp thôi, tại anh chưa đủ can đảm nhắn tin 🫣
-        </p>
-        <div class="confession-actions">
-          <button id="btn-yes" class="btn btn-primary" type="button">Đồng ý 💗</button>
-          <button id="btn-think" class="btn btn-soft" type="button">Để em suy nghĩ 🌷</button>
-        </div>
+    <!-- SCENE 3: MÀN XIN QUAY LẠI (CONFESSION) -->
+    <section class="scene" id="s3" aria-label="Tỏ tình">
+      <div class="big" style="font-size:80px">🥺</div>
+      <h2 class="shim rise" style="--i:1">Quay lại với anh nhé? 🥺</h2>
+      <p class="rise" style="--i:2">Anh làm hơi rùng rợn xíu cho hồi hộp thôi, tại anh chưa đủ can đảm nhắn tin 🫣</p>
+      <div class="row rise" style="--i:3">
+        <button class="btn" id="btn-yes" type="button">Đồng ý 💗</button>
+        <button class="btn alt" id="btn-think" type="button">Để em suy nghĩ 🌷</button>
       </div>
     </section>
 
-    <!-- 5A. MÀN KẾT: ĐỒNG Ý (END_YES) -->
-    <section id="screen-end-yes" class="screen">
-      <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
-      <div id="capture-box" class="panel end-panel">
-        <div class="end-emoji">🥰</div>
-        <h2 class="end-title">Cảm ơn em vì đã đồng ý 💗</h2>
-        <p id="end-days-text" class="end-days-text"></p>
+    <!-- SCENE 4: ĐỒNG Ý (END_YES) -->
+    <section class="scene" id="s4" aria-label="Cảm ơn">
+      <div id="capture-box" class="end-box">
+        <div class="big" style="font-size:86px">🥰</div>
+        <h2 class="shim rise" style="--i:1">Cảm ơn em vì đã đồng ý 💗</h2>
+        <p class="rise" style="--i:2">Từ 10/09/2024 — cảm ơn em vì đã cho anh thêm một cơ hội nữa 💗</p>
         <div id="final-message-box" class="final-message-box hidden"></div>
-
         <div id="screenshot-banner" class="screenshot-banner hidden">
           Chụp màn hình màn này rồi gửi anh nhé 📸💗
         </div>
-
         <div id="yes-contact-group" class="contact-group"></div>
-        <button id="btn-screenshot" class="btn btn-soft" type="button">
+        <button id="btn-screenshot" class="btn alt" type="button">
           Chụp màn hình gửi anh nhé 📸
         </button>
+        <div class="rise" style="--i:3;font-size:34px;margin-top:6px">🎈 <span>🐱</span> 💗 🎈</div>
       </div>
     </section>
 
-    <!-- 5B. MÀN KẾT: ĐỂ EM SUY NGHĨ (END_THINK) -->
-    <section id="screen-end-think" class="screen">
-      <div class="panel end-panel">
-        <!-- Meme đáng yêu vẽ bằng emoji/CSS -->
-        <div class="cat-meme" aria-hidden="true">
-          <span class="balloon b1">🎈</span>
-          <span class="cat-face">🐱</span>
-          <span class="cat-heart">💗</span>
-          <span class="balloon b2">🎈</span>
-        </div>
-        <p class="think-text">
-          Anh hiểu mà. Em cứ từ từ nha, anh vẫn ở đây 🌷
-        </p>
-        <div id="think-contact-group" class="contact-group contact-subtle"></div>
-      </div>
-      <div id="think-goodbye" class="think-goodbye hidden">
-        <p>Hẹn gặp lại 💗</p>
-      </div>
+    <!-- SCENE 5: ĐỂ EM SUY NGHĨ (END_THINK) -->
+    <section class="scene" id="s5" aria-label="Chờ em">
+      <div class="big" style="font-size:80px">🌷</div>
+      <h2 class="shim rise" style="--i:1">Anh hiểu mà</h2>
+      <p class="rise" style="--i:2">Em cứ từ từ nha, anh vẫn ở đây 🌷</p>
+      <p class="rise" style="--i:3">Hẹn gặp lại 💗</p>
+      <div id="think-contact-group" class="contact-group contact-subtle"></div>
+      <button class="btn alt rise" style="--i:4" id="btn-revisit" type="button">Xem lại câu hỏi</button>
     </section>
-
   </main>
 
   <!-- Màn tối chuyển tiếp 2 giây trước khi tỏ tình -->
   <div id="finale-overlay" class="finale-overlay hidden" aria-hidden="true"></div>
-
-  <!-- Audio nhạc nền preload sẵn -->
-  <audio id="bg-audio" src="assets/bg-music.m4a" preload="auto" loop></audio>
 
   <script src="script.js"></script>
 </body>
